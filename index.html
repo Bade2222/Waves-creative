@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Chat Assistant</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(-45deg, #0f0f0f, #1a1a1a, #000);
+  background-size: 400% 400%;
+  animation: bg 10s ease infinite;
+  color: white;
+}
+
+@keyframes bg {
+  0% {background-position: 0% 50%;}
+  50% {background-position: 100% 50%;}
+  100% {background-position: 0% 50%;}
+}
+
+/* GLASS UI */
+.glass {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  backdrop-filter: blur(10px);
+  border-radius: 15px;
+  padding: 15px;
+  max-width: 500px;
+  margin: 40px auto;
+}
+
+/* CHAT BOX */
+#chatBox {
+  height: 300px;
+  overflow-y: auto;
+  background: rgba(0,0,0,0.3);
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+/* INPUT */
+input {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 8px;
+  outline: none;
+}
+
+/* BUTTON */
+button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  background: #25D366;
+  color: white;
+  font-weight: bold;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+/* MESSAGES */
+.msg {
+  margin: 5px 0;
+}
+
+.user {
+  color: #25D366;
+}
+
+.ai {
+  color: #ffffff;
+  opacity: 0.9;
+}
+</style>
+</head>
+
+<body>
+
+<div class="glass">
+  <h2>🤖 Waves AI Assistant</h2>
+
+  <div id="chatBox"></div>
+
+  <input id="input" placeholder="Ask me anything...">
+  <button onclick="send()">Send</button>
+</div>
+
+<script>
+const API_KEY = "YOUR_OPENAI_API_KEY"; // 🔴 replace this
+
+async function send() {
+  const input = document.getElementById("input");
+  const text = input.value.trim();
+  if (!text) return;
+
+  addMsg("You", text, "user");
+  input.value = "";
+
+  addMsg("AI", "Thinking...", "ai");
+
+  try {
+    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + API_KEY
+      },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        messages: [
+          { role: "system", content: "You are a helpful AI assistant inside a portfolio website." },
+          { role: "user", content: text }
+        ]
+      })
+    });
+
+    const data = await res.json();
+
+    const reply = data.choices?.[0]?.message?.content || "No response";
+
+    removeLastAI();
+    addMsg("AI", reply, "ai");
+
+  } catch (err) {
+    removeLastAI();
+    addMsg("AI", "Error connecting to AI ❌", "ai");
+  }
+}
+
+function addMsg(sender, text, type) {
+  const box = document.getElementById("chatBox");
+  box.innerHTML += `<div class="msg ${type}"><b>${sender}:</b> ${text}</div>`;
+  box.scrollTop = box.scrollHeight;
+}
+
+function removeLastAI() {
+  const box = document.getElementById("chatBox");
+  const msgs = box.querySelectorAll(".msg.ai");
+  if (msgs.length > 0) {
+    msgs[msgs.length - 1].remove();
+  }
+}
+</script>
+
+</body>
+</html>
